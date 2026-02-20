@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Macro Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">▪ MACRO</div>
+      <div class="subtitle">Global Markets Dashboard</div>
+    </div>
+    <div class="header-right">
+      <div class="market-pill" id="marketPill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Loading…</span>
+      </div>
+      <div class="update-info">
+        Updated: <span id="lastUpdated">—</span>
+        <span class="countdown" id="countdown"></span>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" onclick="dashboard.refresh()">⟳ Refresh</button>
+    </div>
+  </header>
+
+  <!-- ── Hero Cards ──────────────────────────────────────────────────────── -->
+  <section class="hero-section">
+    <div class="hero-grid" id="heroGrid">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- ── Filter Tabs ─────────────────────────────────────────────────────── -->
+  <div class="filter-bar">
+    <button class="tab active" data-cat="All"           onclick="dashboard.setCategory(this)">All</button>
+    <button class="tab"        data-cat="US Equities"   onclick="dashboard.setCategory(this)">US Equities</button>
+    <button class="tab"        data-cat="International" onclick="dashboard.setCategory(this)">International</button>
+    <button class="tab"        data-cat="Fixed Income"  onclick="dashboard.setCategory(this)">Fixed Income</button>
+    <button class="tab"        data-cat="Commodities"   onclick="dashboard.setCategory(this)">Commodities</button>
+    <button class="tab"        data-cat="FX"            onclick="dashboard.setCategory(this)">FX</button>
+    <button class="tab"        data-cat="Crypto"        onclick="dashboard.setCategory(this)">Crypto</button>
+  </div>
+
+  <!-- ── Main Content ────────────────────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- Asset Table -->
+    <section class="panel table-panel">
+      <div class="table-wrap">
+        <table class="asset-table" id="assetTable">
+          <thead>
+            <tr>
+              <th class="col-name">Asset</th>
+              <th class="col-price">Price</th>
+              <th class="col-ret sortable" data-sort="daily"   onclick="dashboard.sortBy(this)">Daily ▾</th>
+              <th class="col-ret sortable" data-sort="mtd"     onclick="dashboard.sortBy(this)">MTD</th>
+              <th class="col-ret sortable" data-sort="ytd"     onclick="dashboard.sortBy(this)">YTD</th>
+              <th class="col-vol">RVol 30D</th>
+              <th class="col-range">52W Range</th>
+              <th class="col-chart"></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="8" class="table-loading">Loading market data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Chart Panel -->
+    <section class="panel chart-panel">
+      <div class="chart-header">
+        <div class="chart-title-block">
+          <h2 id="chartTitle">Select an asset</h2>
+          <span class="chart-meta" id="chartMeta"></span>
+        </div>
+        <div class="chart-controls">
+          <button class="range-btn" data-range="5d"  onclick="dashboard.setRange(this)">5D</button>
+          <button class="range-btn" data-range="1mo"  onclick="dashboard.setRange(this)">1M</button>
+          <button class="range-btn active" data-range="3mo" onclick="dashboard.setRange(this)">3M</button>
+          <button class="range-btn" data-range="6mo" onclick="dashboard.setRange(this)">6M</button>
+          <button class="range-btn" data-range="ytd" onclick="dashboard.setRange(this)">YTD</button>
+          <button class="range-btn" data-range="1y"  onclick="dashboard.setRange(this)">1Y</button>
+          <button class="range-btn" data-range="2y"  onclick="dashboard.setRange(this)">2Y</button>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="priceChart"></canvas>
+        <div class="chart-placeholder" id="chartPlaceholder">
+          <span>Click any asset to view its chart</span>
+        </div>
+        <div class="chart-loader" id="chartLoader" style="display:none">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+      <div class="chart-stats-row" id="chartStatsRow"></div>
+
+      <!-- Heatmap -->
+      <div class="heatmap-section">
+        <div class="heatmap-header">
+          <span class="heatmap-title">YTD Performance Heatmap</span>
+          <span class="heatmap-legend">
+            <span class="legend-item neg">Negative</span>
+            <span class="legend-scale"></span>
+            <span class="legend-item pos">Positive</span>
+          </span>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Loading Overlay ─────────────────────────────────────────────────── -->
+  <div class="overlay" id="overlay">
+    <div class="overlay-box">
+      <div class="spinner large"></div>
+      <div class="overlay-title">Loading market data</div>
+      <div class="overlay-progress" id="overlayProgress">Initialising…</div>
+    </div>
+  </div>
+
+  <!-- ── Toast ───────────────────────────────────────────────────────────── -->
+  <div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+</div><!-- /app -->
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
